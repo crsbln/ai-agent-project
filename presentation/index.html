@@ -598,13 +598,16 @@ h1{font-size:64px;line-height:1.05;letter-spacing:-.02em;font-weight:800}
 .s7 .callout.on{transform:translateX(-50%)}
 .s7 .rngl.on{transform:translateX(-50%)}
 /* ---------- chrome ---------- */
-#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;display:flex;gap:8px;z-index:5;padding:7px 12px;border-radius:999px;background:rgba(15,21,34,.72);opacity:.35;transition:opacity .25s}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;display:flex;align-items:center;gap:8px;z-index:5;padding:7px 12px;border-radius:999px;background:rgba(15,21,34,.72);opacity:.35;transition:opacity .25s}
 #bar:hover,#tools:hover{opacity:1}
 :fullscreen #bar,:fullscreen #tools{opacity:0}
 :fullscreen #bar:hover,:fullscreen #tools:hover{opacity:1}
 #bar .dot{width:10px;height:10px;border-radius:50%;background:#56627a;cursor:pointer;position:relative}
 #bar .dot.on{background:#fff}
-#bar .dot:hover::after{content:attr(data-tip);position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:var(--navy);font-size:13px;padding:5px 9px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#bar .barfs{position:relative;width:24px;height:24px;margin:-7px -6px -7px 4px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center}
+#bar .barfs:hover{background:rgba(255,255,255,.18)}
+#bar .barfs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#bar .dot:hover::after,#bar .barfs:hover::after{content:attr(data-tip);position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:var(--navy);font-size:13px;padding:5px 9px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #tools{position:fixed;top:12px;right:14px;display:flex;gap:8px;z-index:5;opacity:.35;transition:opacity .25s}
 #tools button{background:#253049;color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:14px;cursor:pointer}
 #menu{position:fixed;top:52px;right:14px;background:#fff;border-radius:10px;padding:8px;display:none;z-index:6;box-shadow:0 10px 30px rgba(0,0,0,.3);max-height:80vh;overflow:auto}
@@ -1454,8 +1457,15 @@ slides.forEach((s, k) => {
 });
 menu.insertAdjacentHTML("beforeend", "<p>→ next step · ← back · ↓ ↑ next / previous slide<br>R replay slide · N notes · F fullscreen · M this list</p>");
 const toggleMenu = () => { menu.style.display = menu.style.display === "block" ? "none" : "block"; };
-const fullscreen = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
 $("#menuBtn").onclick = toggleMenu; $("#fsBtn").onclick = fullscreen; $("#notesBtn").onclick = openNotes;
+// fullscreen button at the end of the dot bar; the icon flips while fullscreen is on
+const FS_IN = "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", FS_OUT = "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5";
+const barFs = document.createElement("button"); barFs.className = "barfs"; barFs.setAttribute("aria-label", "Fullscreen (F)");
+const setBarFs = () => { const on = !!document.fullscreenElement; barFs.dataset.tip = on ? "Exit fullscreen (F)" : "Fullscreen (F)";
+  barFs.innerHTML = `<svg viewBox="0 0 24 24"><path d="${on ? FS_OUT : FS_IN}"/></svg>`; };
+barFs.onclick = e => { e.stopPropagation(); fullscreen(); barFs.blur(); };
+setBarFs(); bar.appendChild(barFs); document.addEventListener("fullscreenchange", setBarFs);
 function onKey(e){
   if (e.target && e.target.tagName === "INPUT") return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
