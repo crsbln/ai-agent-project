@@ -1,0 +1,18 @@
+# docker compose up --build
+#   Streamlit: http://localhost:8501   FastAPI docs: http://localhost:8000/docs
+services:
+  assistant:
+    build: .
+    image: northstar-assistant:latest
+    ports:
+      - "8501:8501"
+      - "8000:8000"
+    env_file:
+      - path: .env        # GROQ_API_KEY, GITHUB_REPOSITORY, ... (never baked into the image)
+        required: false   # without it: retrieval-only mode and the local GitHub export
+    volumes:
+      - assistant-data:/data   # index, feedback, proposals, audit log survive restarts
+    restart: unless-stopped
+
+volumes:
+  assistant-data:
